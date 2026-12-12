@@ -8,6 +8,8 @@ import {
 import Image from "next/image";
 
 import { useLocaleContext } from "@/components/providers/locale-provider";
+import { localizePath } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/site";
 
 const contentShellClass = "mx-auto w-full max-w-[1200px] px-4 lg:px-6";
 
@@ -27,11 +29,33 @@ const appAssetMap = {
 export function EffortGoHome() {
   const { dictionary, locale } = useLocaleContext();
   const home = dictionary.home;
+  const apps = home.apps.map((app) => ({
+    ...app,
+    href: new URL(localizePath("/", locale), app.href).href,
+  }));
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "EffortGo",
+    url: SITE_URL,
+    inLanguage: locale,
+    description: home.metaDescription,
+    mentions: apps.map((app) => ({
+      "@type": "WebApplication",
+      name: app.id,
+      url: app.href,
+      description: app.description,
+    })),
+  };
   const sloganWeight = locale === "zh-Hant" ? "font-semibold" : "font-medium";
 
   return (
     <div className="home-page flex min-h-dvh w-full flex-col bg-transparent text-foreground">
-      <main className={`${contentShellClass} flex w-full flex-1 flex-col pb-8 pt-4`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
+      <div className={`${contentShellClass} flex w-full flex-1 flex-col pb-8 pt-4`}>
         <section className="grid w-full gap-10 md:py-2 lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] lg:items-start">
           <div className="home-hero-copy flex w-full max-w-none flex-col items-center text-center lg:items-start lg:text-left">
             <p className="home-eyebrow mb-4 inline-flex items-center gap-2 rounded-lg border border-border bg-muted px-3 py-1 text-sm text-primary">
@@ -63,14 +87,15 @@ export function EffortGoHome() {
           </div>
 
           <div className="home-apps-grid grid w-full gap-4 md:max-w-[780px] md:grid-cols-2">
-            {home.apps.map((app) => {
+            {apps.map((app) => {
               const asset = appAssetMap[app.id as keyof typeof appAssetMap];
               return (
                 <a
                   key={app.id}
                   href={app.href}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   className="home-app-card group flex min-h-48 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm backdrop-blur-xl transition-[border-color,box-shadow] duration-200 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
                 >
                   {asset && (
@@ -120,7 +145,7 @@ export function EffortGoHome() {
             })}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

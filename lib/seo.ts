@@ -88,6 +88,6 @@ export function getLocalizedPageMetadata(locale: Locale, path: "/") {
     locale,
     path,
     title: dictionary.home.title,
-    description: dictionary.home.description,
+    description: dictionary.home.metaDescription,
   });
 }

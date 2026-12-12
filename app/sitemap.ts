@@ -5,7 +5,7 @@ import { languageAlternates, localizedAbsoluteUrl } from "@/lib/seo";
 
 type SitemapItem = MetadataRoute.Sitemap[number];
 
-const siteLastModified = new Date("2026-07-17T00:00:00.000Z");
+const siteLastModified = new Date("2026-12-12T00:00:00.000Z");
 
 const publicRoutes = [
   {
